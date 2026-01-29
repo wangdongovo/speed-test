@@ -118,6 +118,22 @@ export default function SpeedTestPage() {
   }, [results.ping, results.download, results.upload])
 
   // SVG Gauge Animation logic
+  const activeColor = useMemo(() => {
+    switch (currentTest) {
+      case 'ping':
+        return '#009F5E'
+      case 'download':
+        return '#009F5E'
+      case 'upload':
+        return '#A9CE56'
+      case 'done':
+        return '#009F5E'
+      default:
+        return '#009F5E'
+    }
+  }, [currentTest])
+
+  // SVG Gauge Animation logic
   const gaugePercent = useMemo(() => {
     if (currentTest === 'download')
       return Math.min(100, (results.download || 0) * 2)
@@ -128,17 +144,17 @@ export default function SpeedTestPage() {
   }, [currentTest, results, score])
 
   return (
-    <main className="min-h-screen bg-[#020617] text-slate-50 font-sans flex flex-col items-center justify-center p-6 relative overflow-hidden">
-      {/* Liquid Background Orbs */}
-      <div className="absolute top-0 left-0 w-full h-full -z-10 bg-[radial-gradient(circle_at_50%_0%,#1e1b4b,transparent)]"></div>
+    <main className="min-h-screen bg-[#FAFAFA] text-[#070001] font-sans flex flex-col items-center py-12 px-4 md:p-12 relative overflow-x-hidden">
+      {/* Soft Background Accents */}
+      <div className="absolute top-0 left-0 w-full h-full -z-10 bg-[radial-gradient(circle_at_50%_0%,rgba(0,159,94,0.03),transparent)]"></div>
       <motion.div
         animate={{
-          x: [0, 100, 0],
-          y: [0, 50, 0],
-          scale: [1, 1.2, 1],
+          x: [0, 50, 0],
+          y: [0, 30, 0],
+          scale: [1, 1.1, 1],
         }}
-        transition={{ duration: 20, repeat: Infinity, ease: 'linear' }}
-        className="absolute -top-24 -left-24 w-96 h-96 bg-purple-600/10 blur-[120px] rounded-full"
+        transition={{ duration: 15, repeat: Infinity, ease: 'easeInOut' }}
+        className="absolute -top-24 -left-24 w-96 h-96 bg-[#009F5E]/5 blur-[100px] rounded-full"
       />
       <motion.div
         animate={{
@@ -154,36 +170,75 @@ export default function SpeedTestPage() {
       <motion.div
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="text-center mb-16 relative z-10"
+        className="text-center mb-12 md:mb-16 relative z-10 w-full max-w-2xl px-4"
       >
-        <div className="inline-flex items-center gap-2 px-3 py-1 bg-blue-500/10 border border-blue-500/20 rounded-full text-blue-400 text-xs font-bold uppercase tracking-widest mb-4">
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-white border border-[#E2E8F0] shadow-sm rounded-full text-[#009F5E] text-xs font-bold uppercase tracking-widest mb-6 backdrop-blur-md">
           <Activity size={14} className="animate-pulse" />
-          Network Intelligence
+          Mobility Green Transformation
         </div>
-        <h1 className="text-6xl font-black tracking-tight bg-gradient-to-b from-white to-slate-500 bg-clip-text text-transparent mb-4">
-          Speed Test <span className="text-blue-500">Pro</span>
+        <h1 className="text-4xl md:text-6xl font-black tracking-tight text-[#070001] mb-6 leading-[1.1]">
+          Speed Test <span className="text-[#009F5E]">GX</span>
         </h1>
-        <p className="text-slate-400 text-lg max-w-md mx-auto">
-          Experience fluid, real-time analytics for your digital connectivity.
+        <p className="text-[#94A3B8] text-base md:text-lg max-w-lg mx-auto leading-relaxed">
+          Measuring the pulse of your digital mobility with carbon-conscious
+          intelligence.
         </p>
       </motion.div>
 
       {/* Speed Gauge */}
-      <div className="relative w-80 h-80 mb-20 flex items-center justify-center">
+      <div className="relative w-64 h-64 md:w-80 md:h-80 mb-16 md:mb-20 flex items-center justify-center">
         {/* SVG Gauge Background */}
         <svg
           className="absolute w-full h-full -rotate-90 transform"
           viewBox="0 0 100 100"
         >
+          {/* Background Outer Ring */}
+          <circle
+            cx="50"
+            cy="50"
+            r="48"
+            fill="none"
+            stroke="#E2E8F0"
+            strokeWidth="0.5"
+          />
+          {/* Dashed Inner Ring */}
+          <circle
+            cx="50"
+            cy="50"
+            r="42"
+            fill="none"
+            stroke="#F1F5F9"
+            strokeWidth="1"
+            strokeDasharray="2 4"
+          />
+          {/* Main Progress Track */}
           <circle
             cx="50"
             cy="50"
             r="45"
             fill="none"
-            stroke="currentColor"
+            stroke="#F1F5F9"
             strokeWidth="2"
-            className="text-slate-800"
           />
+          {/* Glowing Echo Ring (Delayed) */}
+          <motion.circle
+            cx="50"
+            cy="50"
+            r="45"
+            fill="none"
+            stroke={activeColor}
+            strokeWidth="8"
+            strokeDasharray="282.7"
+            initial={{ strokeDashoffset: 282.7, opacity: 0 }}
+            animate={{
+              strokeDashoffset: 282.7 - (282.7 * gaugePercent) / 100,
+              opacity: isTesting ? 0.15 : 0,
+            }}
+            transition={{ type: 'spring', stiffness: 20, damping: 20 }}
+            strokeLinecap="round"
+            style={{ filter: 'blur(8px)' }}
+          />
+          {/* Main Progress Bar */}
           <motion.circle
             cx="50"
             cy="50"
@@ -197,6 +252,22 @@ export default function SpeedTestPage() {
             transition={{ type: 'spring', stiffness: 50, damping: 15 }}
             strokeLinecap="round"
           />
+          {/* Scanning Radar Line */}
+          {isTesting && (
+            <motion.line
+              x1="50"
+              y1="50"
+              x2="50"
+              y2="5"
+              stroke={activeColor}
+              strokeWidth="1"
+              strokeLinecap="round"
+              initial={{ rotate: 0 }}
+              animate={{ rotate: 360 }}
+              transition={{ duration: 2, repeat: Infinity, ease: 'linear' }}
+              style={{ originX: '50px', originY: '50px', opacity: 0.5 }}
+            />
+          )}
           <defs>
             <linearGradient
               id="gauge-gradient"
@@ -205,8 +276,8 @@ export default function SpeedTestPage() {
               x2="100%"
               y2="0%"
             >
-              <stop offset="0%" stopColor="#3b82f6" />
-              <stop offset="100%" stopColor="#8b5cf6" />
+              <stop offset="0%" stopColor="#009F5E" />
+              <stop offset="100%" stopColor="#A9CE56" />
             </linearGradient>
           </defs>
         </svg>
@@ -220,15 +291,16 @@ export default function SpeedTestPage() {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 1.1, opacity: 0 }}
               onClick={startTest}
-              className="group relative w-48 h-48 bg-slate-900 border border-white/10 rounded-full flex flex-col items-center justify-center shadow-2xl hover:border-blue-500/50 transition-colors"
+              className="group relative w-40 h-40 md:w-48 md:h-48 bg-white border border-[#E2E8F0] rounded-full flex flex-col items-center justify-center shadow-lg hover:shadow-xl transition-all duration-500"
             >
-              <div className="absolute inset-0 rounded-full bg-blue-500/5 blur-xl group-hover:bg-blue-500/10 transition-colors"></div>
+              <div className="absolute inset-0 rounded-full bg-gradient-to-br from-[#009F5E]/5 to-[#A9CE56]/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
               <Zap
-                size={48}
-                className="text-blue-500 mb-2 group-hover:scale-110 transition-transform"
+                size={40}
+                className="text-[#009F5E] mb-3 group-hover:scale-110 transition-transform md:size-48"
+                style={{ width: '40px', height: '40px' }}
               />
-              <span className="text-xl font-bold tracking-tighter">
-                START TEST
+              <span className="text-lg md:text-xl font-black tracking-tight text-[#070001]">
+                START GX
               </span>
             </motion.button>
           ) : (
@@ -243,26 +315,26 @@ export default function SpeedTestPage() {
                   <motion.div
                     initial={{ scale: 0.5 }}
                     animate={{ scale: 1 }}
-                    className="text-8-xl text-7xl font-black bg-gradient-to-br from-white to-blue-400 bg-clip-text text-transparent mb-1"
+                    className="text-6xl md:text-7xl font-black text-[#070001] mb-1"
                   >
                     {score}
                   </motion.div>
-                  <div className="text-slate-500 font-bold uppercase tracking-tighter text-sm">
-                    Overall Health
+                  <div className="text-[#94A3B8] font-bold uppercase tracking-widest text-xs md:text-sm">
+                    GX Efficiency
                   </div>
                   <button
                     onClick={startTest}
-                    className="mt-4 p-2 bg-slate-800 rounded-full hover:bg-slate-700 transition-colors"
+                    className="mt-6 p-3 bg-white border border-[#E2E8F0] rounded-full hover:bg-[#F8FAFC] transition-colors shadow-sm"
                   >
-                    <RefreshCw size={20} className="text-blue-400" />
+                    <RefreshCw size={20} className="text-[#009F5E]" />
                   </button>
                 </div>
               ) : (
                 <div className="flex flex-col items-center">
-                  <div className="text-5xl font-black text-white mb-2 tabular-nums">
+                  <div className="text-4xl md:text-5xl font-black text-[#070001] mb-2 tabular-nums">
                     {gaugePercent.toFixed(0)}
                   </div>
-                  <div className="text-blue-400 font-bold uppercase tracking-widest text-xs animate-pulse">
+                  <div className="text-[#009F5E] font-bold uppercase tracking-widest text-[10px] md:text-xs animate-pulse bg-[#009F5E]/5 px-3 py-1 rounded-full">
                     {currentTest}...
                   </div>
                 </div>
@@ -275,10 +347,10 @@ export default function SpeedTestPage() {
       {/* Results HUD */}
       <motion.div
         layout
-        className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-5xl relative z-10"
+        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-8 w-full max-w-6xl relative z-10 px-4"
       >
         <StatCard
-          icon={<Activity className="text-blue-400" size={20} />}
+          icon={<Activity size={24} />}
           label="Latency / Ping"
           value={results.ping}
           unit="ms"
@@ -286,7 +358,7 @@ export default function SpeedTestPage() {
           delay={0.1}
         />
         <StatCard
-          icon={<ArrowDown className="text-purple-400" size={20} />}
+          icon={<ArrowDown size={24} />}
           label="Download"
           value={results.download}
           unit="Mbps"
@@ -294,7 +366,7 @@ export default function SpeedTestPage() {
           delay={0.2}
         />
         <StatCard
-          icon={<ArrowUp className="text-indigo-400" size={20} />}
+          icon={<ArrowUp size={24} />}
           label="Upload"
           value={results.upload}
           unit="Mbps"
@@ -325,38 +397,73 @@ function StatCard({
 }: StatCardProps) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
+      initial={{ opacity: 0, scale: 0.98 }}
+      whileInView={{ opacity: 1, scale: 1 }}
+      whileHover={{ y: -6, transition: { duration: 0.3, ease: 'easeOut' } }}
       transition={{ delay }}
-      className={`relative p-8 rounded-3xl bg-slate-900/40 backdrop-blur-2xl border border-white/5 overflow-hidden transition-all duration-500 ${isActive ? 'ring-2 ring-blue-500/50 scale-[1.02]' : ''}`}
+      className={`relative p-8 md:p-10 rounded-[40px] bg-white transition-all duration-700 overflow-hidden ${
+        isActive
+          ? 'shadow-[0_20px_50px_rgba(0,159,94,0.1)] border-2 border-[#009F5E]/30'
+          : 'shadow-[0_4px_20px_rgba(0,0,0,0.03)] border border-[#E2E8F0] hover:shadow-md'
+      }`}
     >
+      {/* Active Gradient Pulse */}
       {isActive && (
         <motion.div
-          layoutId="active-highlight"
-          className="absolute inset-0 bg-gradient-to-br from-blue-500/5 to-purple-500/5"
+          animate={{ opacity: [0.3, 0.5, 0.3] }}
+          transition={{ duration: 3, repeat: Infinity }}
+          className="absolute inset-0 bg-gradient-to-br from-[#009F5E]/5 to-transparent pointer-events-none"
         />
       )}
-      <div className="flex items-center gap-3 mb-4">
-        <div className="p-2.5 bg-slate-950/50 rounded-xl border border-white/5">
-          {icon}
+
+      {/* Card Content */}
+      <div className="relative z-10">
+        <div className="flex items-center gap-4 mb-8">
+          <motion.div
+            animate={isActive ? { scale: [1, 1.05, 1] } : {}}
+            transition={{ duration: 2, repeat: Infinity }}
+            className={`p-4 rounded-[20px] transition-all duration-500 ${
+              isActive
+                ? 'bg-gradient-to-br from-[#009F5E] to-[#A9CE56] text-white shadow-lg'
+                : 'bg-[#F8FAFC] text-[#94A3B8] border border-[#E2E8F0]'
+            }`}
+          >
+            {icon}
+          </motion.div>
+          <span
+            className={`font-black text-sm uppercase tracking-widest transition-colors ${
+              isActive ? 'text-[#070001]' : 'text-[#94A3B8]'
+            }`}
+          >
+            {label}
+          </span>
         </div>
-        <span className="text-slate-400 font-semibold text-sm">{label}</span>
+
+        <div className="flex items-baseline gap-2">
+          <motion.span
+            key={value}
+            initial={{ opacity: 0, x: -10 }}
+            animate={{ opacity: 1, x: 0 }}
+            className={`text-5xl md:text-6xl font-black tracking-tighter tabular-nums transition-colors ${
+              isActive ? 'text-[#070001]' : 'text-[#334155]'
+            }`}
+          >
+            {value ?? '--'}
+          </motion.span>
+          <span className="text-[#94A3B8] font-black text-xs uppercase tracking-widest">
+            {unit}
+          </span>
+        </div>
       </div>
-      <div className="flex items-baseline gap-2">
-        <span className="text-4xl font-black tracking-tight tabular-nums">
-          {value ?? '--'}
-        </span>
-        <span className="text-slate-500 font-bold text-sm uppercase">
-          {unit}
-        </span>
-      </div>
+
+      {/* Progress Footer */}
       {isActive && (
-        <div className="absolute bottom-0 left-0 w-full h-1 bg-slate-800">
+        <div className="absolute bottom-0 left-0 w-full h-1.5 bg-[#F1F5F9]">
           <motion.div
             initial={{ scaleX: 0 }}
             animate={{ scaleX: 1 }}
-            transition={{ duration: 0.5, repeat: Infinity }}
-            className="h-full bg-blue-500 origin-left shadow-[0_0_10px_#3b82f6]"
+            transition={{ duration: 0.8, ease: 'circOut' }}
+            className="h-full bg-gradient-to-r from-[#009F5E] to-[#A9CE56] origin-left"
           />
         </div>
       )}
